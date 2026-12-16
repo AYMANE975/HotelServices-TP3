@@ -8,6 +8,14 @@ import ma.est.hotelservices.modele.Reservation;
 /** Vérifie si une chambre peut accepter une demande. */
 public class DisponibiliteService {
 
+    /**
+ * Indique si la chambre peut accepter la demande.
+ *
+ * @param chambre chambre candidate
+ * @param demande demande du client (dates et nombre de personnes)
+ * @param reservations réservations existantes, ou null si aucune
+ * @return true si la chambre est libre et adaptée, false sinon
+ */
     public boolean disponible(Chambre chambre, Demande demande,
             List<Reservation> reservations) {
         if (!parametresValides(chambre, demande)) {
