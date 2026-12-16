@@ -1,7 +1,10 @@
 package ma.est.hotelservices.service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import ma.est.hotelservices.modele.Chambre;
 import ma.est.hotelservices.modele.Demande;
 import ma.est.hotelservices.modele.Reservation;
@@ -10,12 +13,12 @@ import ma.est.hotelservices.modele.Reservation;
 public class RechercheService {
 
     /**
-     * Retourne les chambres disponibles pour la demande.
+     * Recherche les chambres disponibles pour la demande.
      *
-     * @param chambres catalogue des chambres candidates
+     * @param chambres chambres candidates
      * @param demande demande du client (dates et nombre de personnes)
-     * @param reservations réservations existantes à prendre en compte
-     * @param disponibiliteService service qui vérifie la disponibilité
+     * @param reservations réservations existantes, ou null si aucune
+     * @param disponibiliteService service de vérification de disponibilité
      * @return les chambres disponibles, ou une liste vide si les
      *         paramètres sont invalides
      */
@@ -26,10 +29,13 @@ public class RechercheService {
         if (!parametresValides(chambres, demande, disponibiliteService)) {
             return resultat;
         }
-        // Seules les chambres disponibles sont retenues.
+        Map<String, List<Reservation>> parChambre =
+                indexerReservations(reservations);
         for (Chambre chambre : chambres) {
+            List<Reservation> reservationsChambre =
+                    parChambre.getOrDefault(chambre.getNumero(), List.of());
             if (disponibiliteService.disponible(chambre, demande,
-                    reservations)) {
+                    reservationsChambre)) {
                 resultat.add(chambre);
             }
         }
@@ -50,6 +56,18 @@ public class RechercheService {
         return demande.datesValides();
     }
 
+    // Indexation unique: chaque chambre ne voit que ses réservations.
+    private Map<String, List<Reservation>> indexerReservations(
+            List<Reservation> reservations) {
+        Map<String, List<Reservation>> parChambre = new HashMap<>();
+        for (Reservation reservation
+                : Optional.ofNullable(reservations).orElse(List.of())) {
+            parChambre.computeIfAbsent(reservation.getNumeroChambre(),
+                    numero -> new ArrayList<>()).add(reservation);
+        }
+        return parChambre;
+    }
+
     /**
      * Convertit un texte en capacité.
      *
@@ -60,7 +78,7 @@ public class RechercheService {
         try {
             return Integer.parseInt(texte);
         } catch (NumberFormatException e) {
-            // Capacité illisible : valeur par défaut documentée.
+            // Capacité illisible: valeur par défaut documentée.
             return 0;
         }
     }
