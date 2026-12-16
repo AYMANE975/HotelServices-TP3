@@ -1,8 +1,10 @@
 package ma.est.hotelservices.service;
 
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
 import ma.est.hotelservices.modele.Chambre;
 import ma.est.hotelservices.modele.Demande;
 import ma.est.hotelservices.modele.Reservation;
@@ -76,7 +78,7 @@ public class ReservationService {
             return null;
         }
         for (Reservation reservation : reservations) {
-            if (idReservation != null && idReservation.equals(reservation.getId())) {
+            if (Objects.equals(reservation.getId(), idReservation)) {
                 return reservation;
             }
         }
