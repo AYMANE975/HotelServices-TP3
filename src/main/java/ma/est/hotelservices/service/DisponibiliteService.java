@@ -9,25 +9,39 @@ import ma.est.hotelservices.modele.Reservation;
 public class DisponibiliteService {
 
     public boolean disponible(Chambre chambre, Demande demande,
-                              List<Reservation> reservations) {
+            List<Reservation> reservations) {
+        if (!parametresValides(chambre, demande)) {
+            return false;
+        }
+        if (!capaciteAcceptee(chambre, demande)) {
+            return false;
+        }
+        return aucunConflit(chambre, demande, reservations);
+    }
+
+    private boolean parametresValides(Chambre chambre, Demande demande) {
         if (chambre == null) {
             return false;
         }
         if (demande == null) {
             return false;
         }
-        if (!demande.datesValides()) {
-            return false;
+        return demande.datesValides();
+    }
+
+    private boolean capaciteAcceptee(Chambre chambre, Demande demande) {
+        return demande.getNombrePersonnes() > 0
+                && demande.getNombrePersonnes() <= chambre.getCapacite();
+    }
+
+    private boolean aucunConflit(Chambre chambre, Demande demande,
+            List<Reservation> reservations) {
+        if (reservations == null) {
+            return true;
         }
-        if (demande.getNombrePersonnes() <= 0
-                || demande.getNombrePersonnes() > chambre.getCapacite()) {
-            return false;
-        }
-        if (reservations != null) {
-            for (Reservation reservation : reservations) {
-                if (reservation.estEnConflit(chambre, demande)) {
-                    return false;
-                }
+        for (Reservation reservation : reservations) {
+            if (reservation.estEnConflit(chambre, demande)) {
+                return false;
             }
         }
         return true;
