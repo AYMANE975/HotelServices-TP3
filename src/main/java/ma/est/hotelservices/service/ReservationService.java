@@ -76,7 +76,7 @@ public class ReservationService {
             return null;
         }
         for (Reservation reservation : reservations) {
-            if (reservation.getId() == idReservation) {
+            if (idReservation != null && idReservation.equals(reservation.getId())) {
                 return reservation;
             }
         }
