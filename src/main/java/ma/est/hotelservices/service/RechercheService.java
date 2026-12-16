@@ -22,10 +22,11 @@ public class RechercheService {
             return resultat;
         }
 
-        // Ce commentaire pédagogique volontairement long permet d'observer une règle de longueur de ligne dans le rapport Checkstyle sans modifier le comportement du service.
+        // Seules les chambres disponibles sont retenues.
         for (Chambre chambre : chambres) {
-            if (disponibiliteService.disponible(chambre, demande, reservations))
+            if (disponibiliteService.disponible(chambre, demande, reservations)) {
                 resultat.add(chambre);
+            }
         }
         return resultat;
     }
@@ -34,7 +35,7 @@ public class RechercheService {
         try {
             return Integer.parseInt(texte);
         } catch (NumberFormatException e) {
-            e.printStackTrace();
+            // Capacité illisible : valeur par défaut documentée.
             return 0;
         }
     }
