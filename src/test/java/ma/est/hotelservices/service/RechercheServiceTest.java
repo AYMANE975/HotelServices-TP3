@@ -54,6 +54,15 @@ void disponibiliteServiceNulDoitRetournerUneListeVide() {
 }
 
 @Test
+void demandeNulleDoitRetournerUneListeVide() {
+    Chambre ch101 = new Chambre("CH101", 2);
+
+    List<Chambre> resultat = service.rechercher(List.of(ch101), null,
+            List.of(), disponibiliteService);
+
+    assertTrue(resultat.isEmpty());
+}
+@Test
 void capaciteValideDoitEtreConvertie() {
     assertEquals(4, service.convertirCapacite("4"));
 }
